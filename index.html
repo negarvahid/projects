@@ -99,7 +99,11 @@ main h1 {
 .work-title { font-size: 1.125rem; font-weight: 600; line-height: 1.25; }
 .work-title a:hover { text-decoration: underline; text-underline-offset: 0.25rem; }
 .work-hint, .work-tags { margin-top: 0.1875rem; font-size: 1rem; line-height: 1.35; color: var(--mute); }
-.work-date { margin-top: 2px; font-size: 0.875rem; line-height: 1.35; color: var(--mute); }
+.work-credit { margin-top: 0.1875rem; font-size: 1rem; line-height: 1.35; }
+.work-foot { margin-top: 2px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; }
+.work-foot .work-topic { padding: 0.125rem 0; font-size: 0.875rem; line-height: 1.35; color: var(--link); text-decoration: underline 1px; text-underline-offset: 0.25rem; }
+.work-topic:hover { text-decoration-thickness: 2px; }
+.work-date { font-size: 0.875rem; line-height: 1.35; color: var(--mute); }
 .work-about { flex: 1 1 100%; max-width: 36em; font-size: 1.125rem; line-height: 1.5; }
 .work-links { flex: 1 1 100%; display: flex; flex-wrap: wrap; column-gap: 1.75rem; }
 .work-links a, footer a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; color: var(--link); text-decoration: underline 1px; text-underline-offset: 0.3125rem; }
@@ -172,7 +176,9 @@ footer { margin-top: 1rem; display: flex; gap: 1.75rem; }
             </div>
             <div class="project-text">
               <h3 class="work-title"><a href="https://xai-for-structure-walls.streamlit.app/">XAI for Structural Walls</a></h3>
+              <p class="work-credit">Project by The Path Integral</p>
               <p class="work-tags">XAI, ML, Structural Eng, Python, Streamlit</p>
+              <p class="work-foot"><a class="work-topic" href="https://thepathintegral.org/?topics=explainable-ai">Explainable AI</a></p>
               <p class="work-hint">Drag to push the wall.</p>
             </div>
             <p class="work-about">Interpretable ML for predicting reinforced concrete wall shear capacity. Compares Random Forest, XGBoost, NAM, and EBM side-by-side with full explainability: feature importance, PDPs, and model-specific interpretability plots.</p>
@@ -193,8 +199,9 @@ footer { margin-top: 1rem; display: flex; gap: 1.75rem; }
             </div>
             <div class="project-text">
               <h3 class="work-title"><a href="/vqe/">VQE Explorer</a></h3>
+              <p class="work-credit">Project by The Path Integral</p>
               <p class="work-tags">Quantum, React, Qiskit, VQE</p>
-              <p class="work-date">Jun 2026</p>
+              <p class="work-foot"><a class="work-topic" href="https://thepathintegral.org/?topics=quantum-computing">Quantum computing</a><span class="work-date">Jun 2026</span></p>
               <p class="work-hint" data-hint aria-live="polite">Drag to lower the energy.</p>
             </div>
             <p class="work-about">Step-by-step visualization of the Variational Quantum Eigensolver. Watch circuits evolve, Bloch spheres update, and energy converge, iteration by iteration. Runs real Qiskit simulations on H₂, LiH, Heisenberg, Ising, MaxCut, and custom Hamiltonians.</p>
