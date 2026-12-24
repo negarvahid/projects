@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
-import { TrendingDown } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { api } from "../api";
 import type { BarrenResult } from "../types";
 
@@ -35,44 +35,44 @@ export default function BarrenPanel() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 mb-3">
-        <button className="btn-primary text-sm" onClick={run} disabled={loading}>
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <button className="btn-primary text-base" onClick={run} disabled={loading}>
           {loading
-            ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" /> Scanning…</>
-            : <><TrendingDown size={14} /> Run barren-plateau scan</>}
+            ? <><Loader2 size={16} className="animate-spin" /> Scanning…</>
+            : "Run barren-plateau scan"}
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-small text-mute">
           Gradient variance of ⟨Z₀Z₁⟩ over random initializations vs qubit count (hardware-efficient ansatz).
         </span>
       </div>
-      {error && <p className="text-red-400 text-sm mb-2">{error}</p>}
+      {error && <p className="text-ink text-base mb-2">{error}</p>}
 
       {data && (
-        <div className="animate-fade-in">
+        <div >
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={data.points} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e2d45" vertical={false} />
-              <XAxis dataKey="n_qubits" tick={{ fill: "#64748b", fontSize: 11 }} axisLine={{ stroke: "#1e2d45" }}
-                tickLine={false} label={{ value: "number of qubits n", position: "insideBottom", offset: -2, fill: "#64748b", fontSize: 10 }} />
-              <YAxis scale="log" domain={["auto", "auto"]} allowDataOverflow tick={{ fill: "#64748b", fontSize: 11 }}
+              <CartesianGrid stroke="#E0E6F0" vertical={false} />
+              <XAxis dataKey="n_qubits" tick={{ fill: "#58636F", fontSize: 14 }} axisLine={{ stroke: "#E0E6F0" }}
+                tickLine={false} height={46} label={{ value: "number of qubits n", position: "insideBottom", offset: 2, fill: "#58636F", fontSize: 14 }} />
+              <YAxis scale="log" domain={["auto", "auto"]} allowDataOverflow tick={{ fill: "#58636F", fontSize: 14 }}
                 axisLine={false} tickLine={false} width={64}
                 tickFormatter={(v: number) => v.toExponential(0)} />
               <Tooltip content={({ active, payload }: any) => {
                 if (!active || !payload?.length) return null;
                 const d = payload[0].payload;
                 return (
-                  <div style={{ background: "#0f1629", border: "1px solid #2a3f5f", borderRadius: 8, padding: "6px 10px", fontSize: 12 }}>
-                    <p style={{ color: "#94a3b8" }}>n = {d.n_qubits} ({d.n_params} params)</p>
-                    <p style={{ color: "#c4b5fd", fontFamily: "monospace" }}>Var = {d.variance.toExponential(3)}</p>
+                  <div className="chart-tip">
+                    <p style={{ color: "#58636F" }}>n = {d.n_qubits} ({d.n_params} params)</p>
+                    <p style={{ color: "#1F2731" }}>Var = {d.variance.toExponential(3)}</p>
                   </div>
                 );
               }} />
-              <Line type="monotone" dataKey="variance" stroke="#6366f1" strokeWidth={2}
-                dot={{ r: 4, fill: "#7c3aed", stroke: "#c4b5fd", strokeWidth: 1.5 }} isAnimationActive={false} />
+              <Line type="monotone" dataKey="variance" stroke="#2A4172" strokeWidth={2}
+                dot={{ r: 4, fill: "#2A4172", stroke: "#2A4172" }} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
           {slope !== null && (
-            <p className="text-[11px] text-slate-500 mt-2 font-mono">
+            <p className="text-small text-mute mt-2 tabular-nums">
               Exponential fit: Var ∝ e<sup>{slope.toFixed(2)}·n</sup> · ideal 2-design slope = −ln 2 ≈ −0.69 ·
               gradient vanishes exponentially with system size (log scale).
             </p>

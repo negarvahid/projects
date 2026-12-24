@@ -19,19 +19,20 @@ export default function EnergyPlot({ iterations, currentIdx, groundTruth, units 
   const pad = (maxE - minE) * 0.15 || 0.1;
 
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={240}>
       <LineChart data={iterations} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#1e2d45" vertical={false} />
+        <CartesianGrid stroke="#E0E6F0" vertical={false} />
         <XAxis
           dataKey="iteration"
-          tick={{ fill: "#64748b", fontSize: 11 }}
-          axisLine={{ stroke: "#1e2d45" }}
+          tick={{ fill: "#58636F", fontSize: 14 }}
+          axisLine={{ stroke: "#E0E6F0" }}
           tickLine={false}
-          label={{ value: "Iteration", position: "insideBottom", offset: -2, fill: "#64748b", fontSize: 11 }}
+          height={46}
+          label={{ value: "Iteration", position: "insideBottom", offset: 2, fill: "#58636F", fontSize: 14 }}
         />
         <YAxis
           domain={[minE - pad, maxE + pad]}
-          tick={{ fill: "#64748b", fontSize: 11 }}
+          tick={{ fill: "#58636F", fontSize: 14 }}
           axisLine={false}
           tickLine={false}
           tickFormatter={(v: number) => v.toFixed(2)}
@@ -42,9 +43,9 @@ export default function EnergyPlot({ iterations, currentIdx, groundTruth, units 
           content={({ active, payload, label }: any) => {
             if (!active || !payload?.length) return null;
             return (
-              <div style={{ background: "#0f1629", border: "1px solid #2a3f5f", borderRadius: 8, padding: "6px 10px", fontSize: 12 }}>
-                <p style={{ color: "#94a3b8" }}>Iteration {label}</p>
-                <p style={{ color: "#c4b5fd", fontFamily: "monospace", fontWeight: 600 }}>
+              <div className="chart-tip">
+                <p style={{ color: "#58636F" }}>Iteration {label}</p>
+                <p style={{ color: "#1F2731", fontWeight: 600 }}>
                   E = {Number(payload[0].value).toFixed(5)} {units}
                 </p>
               </div>
@@ -54,16 +55,16 @@ export default function EnergyPlot({ iterations, currentIdx, groundTruth, units 
         {groundTruth !== undefined && (
           <ReferenceLine
             y={groundTruth}
-            stroke="#10b981"
+            stroke="#58636F"
             strokeDasharray="5 3"
             strokeWidth={1.5}
-            label={{ value: `FCI ${groundTruth.toFixed(3)}`, fill: "#10b981", fontSize: 10, position: "insideTopRight", offset: 6 }}
+            label={{ value: `FCI ${groundTruth.toFixed(3)}`, fill: "#58636F", fontSize: 14, position: "insideBottomRight", offset: 6 }}
           />
         )}
         <Line
           type="monotone"
           dataKey="energy"
-          stroke="#6366f1"
+          stroke="#2A4172"
           strokeWidth={2}
           /* Use any to bypass strict Recharts dot prop overloads */
           dot={((props: any) => {
@@ -71,11 +72,10 @@ export default function EnergyPlot({ iterations, currentIdx, groundTruth, units 
             if (cx == null || cy == null) return null;
             if (index === currentIdx) return (
               <g key={index}>
-                <circle cx={cx} cy={cy} r={7} fill="#7c3aed" stroke="#c4b5fd" strokeWidth={2} />
-                <circle cx={cx} cy={cy} r={3} fill="#e9d5ff" />
+                <circle cx={cx} cy={cy} r={7} fill="#2A4172" />
               </g>
             );
-            if (index < currentIdx) return <circle key={index} cx={cx} cy={cy} r={2.5} fill="#6366f1" opacity={0.6} />;
+            if (index < currentIdx) return <circle key={index} cx={cx} cy={cy} r={2.5} fill="#6A7BA3" />;
             return <g key={index} />;
           }) as any}
           activeDot={false}

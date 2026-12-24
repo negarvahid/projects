@@ -7,23 +7,10 @@ interface Props {
 }
 
 function paramColor(v: number): string {
-  // Map -π..+π to a color: negative = cyan, zero = dark, positive = purple
-  const t = (v + Math.PI) / (2 * Math.PI); // 0..1
-  if (t < 0.5) {
-    // cyan → dark
-    const s = t / 0.5;
-    const r = Math.round(6 + s * (30 - 6));
-    const g = Math.round(120 + s * (27 - 120));
-    const b = Math.round(200 + s * (120 - 200));
-    return `rgb(${r},${g},${b})`;
-  } else {
-    // dark → purple
-    const s = (t - 0.5) / 0.5;
-    const r = Math.round(30 + s * (139 - 30));
-    const g = Math.round(27 + s * (92 - 27));
-    const b = Math.round(120 + s * (246 - 120));
-    return `rgb(${r},${g},${b})`;
-  }
+  // Map -π..+π from pale to navy
+  const t = Math.min(1, Math.max(0, (v + Math.PI) / (2 * Math.PI)));
+  const mix = (from: number, to: number) => Math.round(from + t * (to - from));
+  return `rgb(${mix(236, 42)},${mix(240, 65)},${mix(246, 114)})`;
 }
 
 export default function ParameterHeatmap({ allParams, currentIdx, paramNames }: Props) {
@@ -45,20 +32,20 @@ export default function ParameterHeatmap({ allParams, currentIdx, paramNames }: 
   return (
     <div className="overflow-x-auto">
       <div className="flex gap-1 mb-2 items-center">
-        <span className="text-[10px] text-slate-500 font-mono">−π</span>
-        <div className="h-2 flex-1 rounded" style={{
-          background: "linear-gradient(to right, rgb(6,120,200), #0f172a, rgb(139,92,246))"
+        <span className="text-small text-mute tabular-nums">−π</span>
+        <div className="h-2 flex-1" style={{
+          background: "linear-gradient(to right, #ECF0F6, #2A4172)"
         }} />
-        <span className="text-[10px] text-slate-500 font-mono">+π</span>
+        <span className="text-small text-mute tabular-nums">+π</span>
       </div>
 
       <div
-        className="relative rounded overflow-hidden border border-q-600"
-        style={{ display: "grid", gridTemplateRows: `repeat(${nParams}, 20px)`, gap: "1px" }}
+        className="relative overflow-hidden"
+        style={{ display: "grid", gridTemplateRows: `repeat(${nParams}, 22px)`, gap: "1px" }}
       >
         {Array.from({ length: nParams }, (_, paramIdx) => (
           <div key={paramIdx} className="flex items-center gap-0.5">
-            <span className="text-[9px] font-mono text-slate-600 w-8 shrink-0 text-right pr-1">
+            <span className="text-small tabular-nums text-mute w-10 shrink-0 text-right pr-1">
               θ[{paramIdx}]
             </span>
             <div className="flex gap-px flex-1">
@@ -70,7 +57,7 @@ export default function ParameterHeatmap({ allParams, currentIdx, paramNames }: 
                     background: paramColor(iterParams[paramIdx]),
                     minWidth: "2px",
                     opacity: colIdx <= highlightCol ? 1 : 0.25,
-                    outline: colIdx === highlightCol ? "1px solid rgba(255,255,255,0.4)" : "none",
+                    outline: colIdx === highlightCol ? "2px solid #1F2731" : "none",
                   }}
                   title={`iter ${sampledIdx[colIdx]}: ${iterParams[paramIdx].toFixed(3)}`}
                 />
@@ -80,7 +67,7 @@ export default function ParameterHeatmap({ allParams, currentIdx, paramNames }: 
         ))}
       </div>
 
-      <p className="text-[10px] text-slate-600 mt-1 text-right font-mono">
+      <p className="text-small text-mute mt-1 text-right tabular-nums">
         iteration {currentIdx} / {nIter - 1}
       </p>
     </div>

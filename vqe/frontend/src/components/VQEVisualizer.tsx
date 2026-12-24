@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,
-  Cpu, Zap, Settings2, Download, Eye, EyeOff, ChevronDown, ChevronUp,
-  Shuffle, RefreshCw, Server, Loader2, CheckCircle2, XCircle, Clock,
+  ChevronDown, ChevronUp, Shuffle, RefreshCw, Loader2, CheckCircle2, XCircle, Clock,
 } from "lucide-react";
 import { api } from "../api";
 import type { HamiltonianMeta, IBMSubmitResponse, IBMResultResponse } from "../api";
@@ -64,18 +63,18 @@ function parseCustomHamiltonian(text: string): [number, string][] | null {
 }
 
 function IBMStatusBadge({ status }: { status: string | null }) {
-  if (!status) return <span className="text-slate-500 text-[11px]">--</span>;
-  const MAP: Record<string, { icon: React.ReactNode; color: string; label: string }> = {
-    submitted:    { icon: <Clock size={11} />,      color: "text-slate-300",  label: "submitted" },
-    queued:       { icon: <Clock size={11} />,      color: "text-amber-400",  label: "queued" },
-    initializing: { icon: <Loader2 size={11} className="animate-spin" />, color: "text-indigo-300", label: "initializing" },
-    running:      { icon: <Loader2 size={11} className="animate-spin" />, color: "text-indigo-300", label: "running" },
-    done:         { icon: <CheckCircle2 size={11} />, color: "text-emerald-400", label: "done" },
-    error:        { icon: <XCircle size={11} />,    color: "text-red-400",    label: "error" },
+  if (!status) return <span className="text-mute text-small">--</span>;
+  const MAP: Record<string, { icon: React.ReactNode; label: string }> = {
+    submitted:    { icon: <Clock size={16} />,  label: "submitted" },
+    queued:       { icon: <Clock size={16} />,  label: "queued" },
+    initializing: { icon: <Loader2 size={16} className="animate-spin" />, label: "initializing" },
+    running:      { icon: <Loader2 size={16} className="animate-spin" />, label: "running" },
+    done:         { icon: <CheckCircle2 size={16} />, label: "done" },
+    error:        { icon: <XCircle size={16} />,    label: "error" },
   };
-  const m = MAP[status] ?? { icon: null, color: "text-slate-400", label: status };
+  const m = MAP[status] ?? { icon: null, label: status };
   return (
-    <span className={`flex items-center gap-1 font-mono text-[11px] ${m.color}`}>
+    <span className="flex items-center gap-1 text-small">
       {m.icon}{m.label}
     </span>
   );
@@ -289,14 +288,14 @@ export default function VQEVisualizer() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-9">
       {/* ── Config Card ── */}
-      <div className="card glow-violet">
-        <h2 className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Cpu size={13} /> Configuration
+      <div className="card">
+        <h2 className="panel-title">
+          Configuration
         </h2>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
           {/* Hamiltonian, grouped by category */}
           <div>
             <label className="label">Hamiltonian</label>
@@ -352,17 +351,17 @@ export default function VQEVisualizer() {
 
         {/* Custom Hamiltonian input */}
         {selectedHam === "custom" && (
-          <div className="mt-4 animate-fade-in">
+          <div className="mt-4">
             <label className="label">Pauli Operators, one per line: &lt;coeff&gt; &lt;PAULI&gt;</label>
             <textarea
-              className="select-field h-32 resize-y font-mono text-xs"
+              className="select-field h-32 resize-y tabular-nums text-small"
               value={customHamText}
               onChange={(e) => { setCustomHamText(e.target.value); setCustomHamError(null); }}
               placeholder="-1.05 ZZ&#10;0.50 XI&#10;0.50 IX"
               spellCheck={false}
             />
-            {customHamError && <p className="text-red-400 text-xs mt-1">{customHamError}</p>}
-            <p className="text-slate-600 text-xs mt-1">
+            {customHamError && <p className="text-ink text-small mt-1">{customHamError}</p>}
+            <p className="text-mute text-small mt-1">
               All Pauli strings must be the same length. Valid chars: I X Y Z.
             </p>
           </div>
@@ -370,16 +369,15 @@ export default function VQEVisualizer() {
 
         {/* Advanced toggle */}
         <button
-          className="mt-4 flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+          className="mt-4 flex items-center gap-1.5 min-h-[2.75rem] text-base text-mute hover:text-ink"
           onClick={() => setShowAdvanced((v) => !v)}
         >
-          <Settings2 size={12} />
           Advanced options
-          {showAdvanced ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+          {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
 
         {showAdvanced && (
-          <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-4 pt-3 border-t border-q-600 animate-fade-in">
+          <div className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-mid">
             <div>
               <label className="label">Optimizer</label>
               <select className="select-field" value={optimizer} onChange={(e) => setOptimizer(e.target.value)}>
@@ -397,16 +395,16 @@ export default function VQEVisualizer() {
               <div className="flex gap-2">
                 <input
                   type="number" min={0} max={9999}
-                  className="select-field font-mono"
+                  className="select-field tabular-nums"
                   value={seed}
                   onChange={(e) => setSeed(Number(e.target.value))}
                 />
                 <button
                   className="btn-secondary px-2.5 shrink-0"
                   onClick={() => setSeed(Math.floor(Math.random() * 10000))}
-                  title="Random seed"
+                  title="Random seed" aria-label="Pick a random seed"
                 >
-                  <Shuffle size={13} />
+                  <Shuffle size={16} />
                 </button>
               </div>
             </div>
@@ -423,46 +421,46 @@ export default function VQEVisualizer() {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button className="btn-primary" onClick={handleRun} disabled={loading}>
             {loading
-              ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" /> Running…</>
-              : <><Zap size={14} /> Run VQE</>}
+              ? <><Loader2 size={16} className="animate-spin" /> Running…</>
+              : "Run VQE"}
           </button>
           {result && (
             <>
-              <span className="text-xs text-slate-500 font-mono">
+              <span className="text-small text-mute tabular-nums">
                 {total} iters · {result.n_params} params · {result.n_qubits}q · {result.n_gates} gates · {result.optimizer}
               </span>
-              <button className="btn-secondary ml-auto text-xs px-3 py-1.5" onClick={handleExport}>
-                <Download size={12} /> Export JSON
+              <button className="btn-secondary ml-auto text-small px-3 py-1.5" onClick={handleExport}>
+                Export JSON
               </button>
             </>
           )}
         </div>
-        {error && <p className="mt-2 text-red-400 text-sm">{error}</p>}
+        {error && <p className="mt-2 text-ink text-base">{error}</p>}
       </div>
 
       {/* ── IBM Quantum Panel ── */}
-      <div className="card border border-q-600">
-        <button
+      <div className="card">
+        <button aria-expanded={showIBM}
           className="w-full flex items-center justify-between gap-2 text-left"
           onClick={() => setShowIBM((v) => !v)}
         >
-          <span className="text-xs font-semibold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
-            <Server size={13} /> Run on IBM Quantum Hardware
+          <span className="text-title">
+            Run on IBM Quantum Hardware
           </span>
-          {showIBM ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
+          {showIBM ? <ChevronUp size={16} className="text-mute" /> : <ChevronDown size={16} className="text-mute" />}
         </button>
 
         {showIBM && (
-          <div className="mt-4 space-y-4 animate-fade-in">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Enter your <a href="https://quantum.ibm.com/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline">IBM Quantum</a> API token to run the optimized circuit on real quantum hardware.
+          <div className="mt-4 space-y-4">
+            <p className="text-small text-mute leading-relaxed">
+              Enter your <a href="https://quantum.ibm.com/" target="_blank" rel="noopener noreferrer" className="text-link underline">IBM Quantum</a> API token to run the optimized circuit on real quantum hardware.
               Your token is held only in browser memory and is never stored, logged, or sent anywhere except directly to IBM.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="password"
-                className="select-field flex-1 font-mono text-xs"
+                className="select-field flex-1 tabular-nums text-small"
                 placeholder="IBM Quantum API token"
                 value={ibmToken}
                 onChange={(e) => { setIbmToken(e.target.value); setIbmError(null); }}
@@ -470,19 +468,19 @@ export default function VQEVisualizer() {
                 spellCheck={false}
               />
               <button
-                className="btn-primary shrink-0 text-sm"
+                className="btn-primary shrink-0 text-base"
                 onClick={handleIBMSubmit}
                 disabled={ibmLoading || !ibmToken.trim()}
               >
                 {ibmLoading
-                  ? <><Loader2 size={13} className="animate-spin" /> Submitting…</>
-                  : <><Server size={13} /> Submit to IBM</>}
+                  ? <><Loader2 size={16} className="animate-spin" /> Submitting…</>
+                  : "Submit to IBM"}
               </button>
             </div>
 
             {ibmError && (
-              <div className="flex items-start gap-2 text-xs text-red-400 bg-red-950/30 border border-red-800/40 rounded-lg px-3 py-2">
-                <XCircle size={13} className="shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-small text-ink border border-ink px-3 py-2">
+                <XCircle size={16} className="shrink-0 mt-0.5" />
                 <span>{ibmError}</span>
               </div>
             )}
@@ -490,47 +488,47 @@ export default function VQEVisualizer() {
             {ibmJobId && (
               <div className="space-y-3">
                 {/* Job info row */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-3 text-small">
                   <div className="card py-2">
-                    <p className="label text-[10px]">Job ID</p>
-                    <p className="font-mono text-slate-300 break-all text-[11px]">{ibmJobId}</p>
+                    <p className="label">Job ID</p>
+                    <p className="tabular-nums text-ink break-all text-small">{ibmJobId}</p>
                   </div>
                   <div className="card py-2">
-                    <p className="label text-[10px]">Backend</p>
-                    <p className="font-mono text-indigo-300 text-[11px]">{ibmBackend ?? "..."}</p>
+                    <p className="label">Backend</p>
+                    <p className="tabular-nums text-ink text-small">{ibmBackend ?? "..."}</p>
                   </div>
                   <div className="card py-2 col-span-2 sm:col-span-1">
-                    <p className="label text-[10px]">Status</p>
+                    <p className="label">Status</p>
                     <IBMStatusBadge status={ibmStatus} />
                   </div>
                 </div>
 
                 {/* Energy comparison */}
                 {(ibmSimEnergy !== null || ibmHwEnergy !== null) && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="card py-3 border border-violet-800/40">
-                      <p className="label text-[10px] text-violet-400">Simulator Energy</p>
-                      <p className="font-mono font-bold text-violet-300 text-sm">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+                    <div className="card py-3">
+                      <p className="label">Simulator Energy</p>
+                      <p className="tabular-nums font-semibold text-ink text-base">
                         {ibmSimEnergy !== null ? ibmSimEnergy.toFixed(5) : "..."}{" "}
-                        <span className="font-normal text-xs text-slate-500">{ibmUnits}</span>
+                        <span className="font-normal text-small text-mute">{ibmUnits}</span>
                       </p>
-                      <p className="text-[10px] text-slate-500 mt-0.5">classical VQE (noiseless)</p>
+                      <p className="text-small text-mute mt-0.5">classical VQE (noiseless)</p>
                     </div>
-                    <div className="card py-3 border border-indigo-800/40">
-                      <p className="label text-[10px] text-indigo-400">Hardware Energy</p>
+                    <div className="card py-3">
+                      <p className="label">Hardware Energy</p>
                       {ibmHwEnergy !== null ? (
                         <>
-                          <p className="font-mono font-bold text-indigo-300 text-sm">
+                          <p className="tabular-nums font-semibold text-ink text-base">
                             {ibmHwEnergy.toFixed(5)}{" "}
-                            <span className="font-normal text-xs text-slate-500">{ibmUnits}</span>
+                            <span className="font-normal text-small text-mute">{ibmUnits}</span>
                           </p>
-                          <p className="text-[10px] text-slate-500 mt-0.5">
+                          <p className="text-small text-mute mt-0.5">
                             error: {ibmSimEnergy !== null ? (ibmHwEnergy - ibmSimEnergy >= 0 ? "+" : "") + (ibmHwEnergy - ibmSimEnergy).toFixed(5) : "N/A"}
                           </p>
                         </>
                       ) : (
-                        <p className="font-mono text-slate-500 text-sm flex items-center gap-1.5 mt-1">
-                          <Loader2 size={12} className="animate-spin" /> waiting…
+                        <p className="tabular-nums text-mute text-base flex items-center gap-1.5 mt-1">
+                          <Loader2 size={16} className="animate-spin" /> waiting…
                         </p>
                       )}
                     </div>
@@ -562,89 +560,73 @@ export default function VQEVisualizer() {
 
       {/* ── Results ── */}
       {result && iter && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-9">
 
           {/* Panel visibility toggles */}
-          <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-xs text-slate-500 mr-1">Panels:</span>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 items-center">
+            <span className="text-ink">Panels:</span>
             {ALL_PANELS.map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => togglePanel(key)}
-                className={`flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border transition-all ${
-                  visiblePanels[key]
-                    ? "bg-violet-900/40 border-violet-700 text-violet-300"
-                    : "bg-q-700 border-q-500 text-slate-500"
-                }`}
-              >
-                {visiblePanels[key] ? <Eye size={11} /> : <EyeOff size={11} />}
+              <label key={key} className="toggle">
+                <input type="checkbox" checked={visiblePanels[key]} onChange={() => togglePanel(key)} />
                 {label}
-              </button>
+              </label>
             ))}
           </div>
 
           {/* Stats row */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-x-6 gap-y-5">
             {[
               {
                 label: "Energy", value: iter.energy.toFixed(5), unit: result.units,
-                color: "text-violet-300",
                 sub: deltaE !== null ? `Δ ${deltaE >= 0 ? "+" : ""}${deltaE.toFixed(5)}` : null,
-                subColor: deltaE !== null && deltaE < 0 ? "text-emerald-400" : "text-red-400",
               },
-              { label: "Best Found", value: result.final_energy.toFixed(5), unit: result.units, color: "text-emerald-300", sub: null },
+              { label: "Best Found", value: result.final_energy.toFixed(5), unit: result.units, sub: null },
               {
                 label: "Fidelity",
                 value: result.fidelity != null ? result.fidelity.toFixed(4) : "N/A",
                 unit: "",
-                color: "text-teal-300",
                 sub: result.fidelity != null
                   ? (result.fidelity > 0.99 ? "excellent" : result.fidelity > 0.9 ? "good" : "low overlap")
                   : null,
-                subColor: result.fidelity != null && result.fidelity > 0.99 ? "text-emerald-400" : "text-amber-400",
               },
               {
                 label: "Energy Error",
                 value: result.energy_error != null ? result.energy_error.toExponential(2) : "N/A",
                 unit: result.units,
-                color: "text-orange-300",
                 sub: result.exact_ground_energy != null ? `exact ${result.exact_ground_energy.toFixed(4)}` : null,
-                subColor: "text-slate-500",
               },
               {
                 label: "Ground Truth",
                 value: result.ground_truth != null ? result.ground_truth.toFixed(4) : "N/A",
-                unit: result.ground_truth != null ? result.units : "",
-                color: "text-cyan-300", sub: null,
+                unit: result.ground_truth != null ? result.units : "", sub: null,
               },
               {
-                label: "Iteration", value: `${currentIdx + 1}`, unit: `/ ${total}`, color: "text-amber-300",
+                label: "Iteration", value: `${currentIdx + 1}`, unit: `/ ${total}`,
                 sub: result.converged ? "converged ✓" : "max iter reached",
-                subColor: result.converged ? "text-emerald-400" : "text-slate-500",
               },
-            ].map(({ label, value, unit, color, sub, subColor }) => (
-              <div key={label} className="card py-3">
+            ].map(({ label, value, unit, sub }) => (
+              <div key={label}>
                 <p className="label">{label}</p>
-                <p className={`font-mono font-bold text-sm ${color}`}>
-                  {value} <span className="font-normal text-xs text-slate-500">{unit}</span>
+                <p className="tabular-nums font-semibold text-base">
+                  {value} <span className="font-normal text-small text-mute">{unit}</span>
                 </p>
-                {sub && <p className={`text-[11px] font-mono mt-0.5 ${subColor}`}>{sub}</p>}
+                {sub && <p className="text-small tabular-nums mt-0.5 text-mute">{sub}</p>}
               </div>
             ))}
           </div>
 
           {/* Circuit + Bloch */}
           {(visiblePanels.circuit || visiblePanels.bloch) && (
-            <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-x-10 gap-y-9">
               {visiblePanels.circuit && (
                 <div className={`card ${visiblePanels.bloch ? "xl:col-span-3" : "xl:col-span-5"}`}>
-                  <p className="label mb-3">Quantum Circuit, iteration {currentIdx}</p>
+                  <h2 className="panel-title">Quantum Circuit, iteration {currentIdx}</h2>
                   <CircuitDiagram gates={iter.gates} nQubits={result.n_qubits} nCols={iter.n_cols} />
                 </div>
               )}
               {visiblePanels.bloch && (
                 <div className={`card ${visiblePanels.circuit ? "xl:col-span-2" : "xl:col-span-5"}`}>
-                  <p className="label mb-3">Qubit States (Bloch Spheres)</p>
+                  <h2 className="panel-title">Qubit States (Bloch Spheres)</h2>
                   <div className={`flex flex-wrap justify-around gap-3 ${result.n_qubits > 4 ? "gap-y-6" : ""}`}>
                     {iter.bloch_vectors.map((bv, qi) => (
                       <BlochSphere key={qi} bloch={bv} qubitIndex={qi} label={`q${qi}`} />
@@ -657,10 +639,10 @@ export default function VQEVisualizer() {
 
           {/* Energy + States */}
           {(visiblePanels.energy || visiblePanels.states) && (
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-x-10 gap-y-9">
               {visiblePanels.energy && (
                 <div className={`card ${visiblePanels.states ? "xl:col-span-2" : "xl:col-span-3"}`}>
-                  <p className="label mb-3">Energy Convergence</p>
+                  <h2 className="panel-title">Energy Convergence</h2>
                   <EnergyPlot
                     iterations={result.iterations}
                     currentIdx={currentIdx}
@@ -671,7 +653,7 @@ export default function VQEVisualizer() {
               )}
               {visiblePanels.states && (
                 <div className={`card ${visiblePanels.energy ? "" : "xl:col-span-3"}`}>
-                  <p className="label mb-3">State Distribution</p>
+                  <h2 className="panel-title">State Distribution</h2>
                   <StateVector probabilities={iter.probabilities} nQubits={result.n_qubits} />
                 </div>
               )}
@@ -681,7 +663,7 @@ export default function VQEVisualizer() {
           {/* Heatmap */}
           {visiblePanels.heatmap && (
             <div className="card">
-              <p className="label mb-3">Parameter Evolution Heatmap</p>
+              <h2 className="panel-title">Parameter Evolution Heatmap</h2>
               <ParameterHeatmap allParams={allParams} currentIdx={currentIdx} paramNames={result.param_names} />
             </div>
           )}
@@ -689,7 +671,7 @@ export default function VQEVisualizer() {
           {/* Measurement histogram (shot-based) */}
           {visiblePanels.measurement && result.measurement_counts && (
             <div className="card">
-              <p className="label mb-3">Measurement Histogram — optimal state, {(result.shots ?? 1024).toLocaleString()} shots</p>
+              <h2 className="panel-title">Measurement Histogram — optimal state, {(result.shots ?? 1024).toLocaleString()} shots</h2>
               <MeasurementHistogram
                 counts={result.measurement_counts}
                 shots={result.shots ?? 1024}
@@ -701,7 +683,7 @@ export default function VQEVisualizer() {
           {/* Noise degradation */}
           {visiblePanels.noise && (
             <div className="card">
-              <p className="label mb-3">Noise Degradation — energy & fidelity vs hardware noise</p>
+              <h2 className="panel-title">Noise Degradation — energy & fidelity vs hardware noise</h2>
               <NoisePanel
                 config={{
                   hamiltonian: selectedHam,
@@ -723,7 +705,7 @@ export default function VQEVisualizer() {
           {/* Barren plateaus */}
           {visiblePanels.barren && (
             <div className="card">
-              <p className="label mb-3">Barren Plateaus — gradient variance vs system size</p>
+              <h2 className="panel-title">Barren Plateaus — gradient variance vs system size</h2>
               <BarrenPanel />
             </div>
           )}
@@ -733,39 +715,39 @@ export default function VQEVisualizer() {
             <input
               type="range" min={0} max={total - 1} value={currentIdx}
               onChange={(e) => { stopPlayback(); setCurrentIdx(Number(e.target.value)); }}
-              className="w-full accent-violet-500 cursor-pointer mb-3"
+              className="w-full accent-link cursor-pointer mb-3" aria-label="Iteration"
             />
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-1.5">
-                <button className="btn-secondary px-2 py-1.5" title="Reset" onClick={() => { stopPlayback(); setCurrentIdx(0); }}>
-                  <SkipBack size={13} />
+                <button className="btn-secondary px-2 py-1.5" title="Reset" aria-label="Reset" onClick={() => { stopPlayback(); setCurrentIdx(0); }}>
+                  <SkipBack size={16} />
                 </button>
-                <button className="btn-secondary px-2 py-1.5" onClick={() => { stopPlayback(); setCurrentIdx((i) => Math.max(0, i - 1)); }}>
-                  <ChevronLeft size={13} />
+                <button className="btn-secondary px-2 py-1.5" aria-label="Previous iteration" onClick={() => { stopPlayback(); setCurrentIdx((i) => Math.max(0, i - 1)); }}>
+                  <ChevronLeft size={16} />
                 </button>
-                <button className="btn-primary px-4 py-1.5 text-sm" onClick={() => playing ? stopPlayback() : startPlayback()}>
-                  {playing ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Play</>}
+                <button className="btn-primary px-4 py-1.5 text-base" onClick={() => playing ? stopPlayback() : startPlayback()}>
+                  {playing ? <><Pause size={16} /> Pause</> : <><Play size={16} /> Play</>}
                 </button>
-                <button className="btn-secondary px-2 py-1.5" onClick={() => { stopPlayback(); setCurrentIdx((i) => Math.min(total - 1, i + 1)); }}>
-                  <ChevronRight size={13} />
+                <button className="btn-secondary px-2 py-1.5" aria-label="Next iteration" onClick={() => { stopPlayback(); setCurrentIdx((i) => Math.min(total - 1, i + 1)); }}>
+                  <ChevronRight size={16} />
                 </button>
-                <button className="btn-secondary px-2 py-1.5" title="End" onClick={() => { stopPlayback(); setCurrentIdx(total - 1); }}>
-                  <SkipForward size={13} />
+                <button className="btn-secondary px-2 py-1.5" title="End" aria-label="End" onClick={() => { stopPlayback(); setCurrentIdx(total - 1); }}>
+                  <SkipForward size={16} />
                 </button>
-                <button className="btn-secondary px-2 py-1.5" title="Rerun same config" onClick={handleRun} disabled={loading}>
-                  <RefreshCw size={13} />
+                <button className="btn-secondary px-2 py-1.5" title="Rerun same config" aria-label="Rerun same config" onClick={handleRun} disabled={loading}>
+                  <RefreshCw size={16} />
                 </button>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-slate-500 mr-1">Speed</span>
+                <span className="text-small text-mute mr-1">Speed</span>
                 {SPEED_OPTIONS.map((s) => (
                   <button key={s} onClick={() => setSpeed(s)}
-                    className={`text-xs px-2 py-1 rounded font-mono transition-colors ${
-                      speed === s ? "bg-violet-600 text-white" : "bg-q-600 text-slate-400 hover:bg-q-500"
+                    className={`text-small px-2 py-1 tabular-nums transition-colors ${
+                      speed === s ? "bg-link text-bg" : "text-mute hover:text-ink"
                     }`}
                   >{s}×</button>
                 ))}
-                <span className="text-xs text-slate-600 font-mono ml-2">{currentIdx + 1} / {total}</span>
+                <span className="text-small text-mute tabular-nums ml-2">{currentIdx + 1} / {total}</span>
               </div>
             </div>
           </div>

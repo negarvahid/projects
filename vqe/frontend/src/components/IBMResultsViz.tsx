@@ -51,14 +51,14 @@ function EnergyChart({
   units: string;
 }) {
   const values: { label: string; val: number; color: string; std?: number }[] = [];
-  if (groundTruth != null) values.push({ label: "Ground truth", val: groundTruth, color: "#06b6d4" });
-  if (simulatorEnergy != null) values.push({ label: "Simulator", val: simulatorEnergy, color: "#a78bfa" });
+  if (groundTruth != null) values.push({ label: "Ground truth", val: groundTruth, color: "#C0C9DD" });
+  if (simulatorEnergy != null) values.push({ label: "Simulator", val: simulatorEnergy, color: "#94A2C2" });
   if (hardwareEnergy != null)
-    values.push({ label: "Hardware", val: hardwareEnergy, color: "#818cf8", std: hardwareStd ?? undefined });
+    values.push({ label: "Hardware", val: hardwareEnergy, color: "#6A7BA3", std: hardwareStd ?? undefined });
 
   if (values.length < 2) return null;
 
-  const W = 380, H = 150, PAD_L = 70, PAD_R = 20, PAD_T = 10, PAD_B = 26;
+  const W = 460, H = 150, PAD_L = 84, PAD_R = 130, PAD_T = 10, PAD_B = 26;
   const plotW = W - PAD_L - PAD_R;
   const plotH = H - PAD_T - PAD_B;
 
@@ -76,18 +76,18 @@ function EnergyChart({
   const gap = (plotH - values.length * barH) / Math.max(1, values.length - 1);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[38rem] h-auto">
       {/* axis line */}
-      <line x1={PAD_L} y1={H - PAD_B} x2={W - PAD_R} y2={H - PAD_B} stroke="#334155" strokeWidth={1} />
+      <line x1={PAD_L} y1={H - PAD_B} x2={W - PAD_R} y2={H - PAD_B} stroke="#58636F" strokeWidth={1} />
       {showZero && (
         <line x1={zeroX} y1={PAD_T} x2={zeroX} y2={H - PAD_B}
-              stroke="#475569" strokeWidth={1} strokeDasharray="2 3" />
+              stroke="#58636F" strokeWidth={1} strokeDasharray="2 3" />
       )}
       {/* axis labels */}
-      <text x={PAD_L} y={H - PAD_B + 14} fill="#64748b" fontSize={9} fontFamily="monospace">
+      <text x={PAD_L} y={H - PAD_B + 14} fill="#58636F" fontSize={11} fontFamily="inherit">
         {lo.toFixed(3)}
       </text>
-      <text x={W - PAD_R} y={H - PAD_B + 14} fill="#64748b" fontSize={9} textAnchor="end" fontFamily="monospace">
+      <text x={W - PAD_R} y={H - PAD_B + 14} fill="#58636F" fontSize={11} textAnchor="end" fontFamily="inherit">
         {hi.toFixed(3)}
       </text>
 
@@ -103,21 +103,21 @@ function EnergyChart({
 
         return (
           <g key={v.label}>
-            <text x={PAD_L - 6} y={y + barH / 2 + 3} fill="#cbd5e1" fontSize={10} textAnchor="end">
+            <text x={PAD_L - 6} y={y + barH / 2 + 3} fill="#1F2731" fontSize={11} textAnchor="end">
               {v.label}
             </text>
-            <rect x={bx} y={y} width={Math.max(1, bw)} height={barH} fill={v.color} opacity={0.85} rx={2} />
+            <rect x={bx} y={y} width={Math.max(1, bw)} height={barH} fill={v.color} />
             {stdLo != null && stdHi != null && (
               <>
-                <line x1={stdLo} y1={y + barH / 2} x2={stdHi} y2={y + barH / 2} stroke="#f1f5f9" strokeWidth={1.2} />
-                <line x1={stdLo} y1={y + barH / 2 - 4} x2={stdLo} y2={y + barH / 2 + 4} stroke="#f1f5f9" strokeWidth={1.2} />
-                <line x1={stdHi} y1={y + barH / 2 - 4} x2={stdHi} y2={y + barH / 2 + 4} stroke="#f1f5f9" strokeWidth={1.2} />
+                <line x1={stdLo} y1={y + barH / 2} x2={stdHi} y2={y + barH / 2} stroke="#1F2731" strokeWidth={1.2} />
+                <line x1={stdLo} y1={y + barH / 2 - 4} x2={stdLo} y2={y + barH / 2 + 4} stroke="#1F2731" strokeWidth={1.2} />
+                <line x1={stdHi} y1={y + barH / 2 - 4} x2={stdHi} y2={y + barH / 2 + 4} stroke="#1F2731" strokeWidth={1.2} />
               </>
             )}
-            <text x={xV + 4} y={y + barH / 2 + 3} fill="#e2e8f0" fontSize={9} fontFamily="monospace">
+            <text x={(stdHi ?? xV) + 6} y={y + barH / 2 + 3} fill="#1F2731" fontSize={11} fontFamily="inherit">
               {v.val.toFixed(4)}
               {v.std != null ? ` ± ${v.std.toFixed(4)}` : ""}
-              <tspan fill="#64748b"> {units}</tspan>
+              <tspan fill="#58636F"> {units}</tspan>
             </text>
           </g>
         );
@@ -140,7 +140,7 @@ function TranspilationStats({ logical, isa }: { logical?: CircuitStats; isa?: Ci
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-2 text-[10px] text-slate-500 uppercase tracking-widest">
+      <div className="grid grid-cols-3 gap-2 text-small text-mute">
         <span></span>
         <span className="text-right">Logical</span>
         <span className="text-right">On hardware</span>
@@ -148,13 +148,13 @@ function TranspilationStats({ logical, isa }: { logical?: CircuitStats; isa?: Ci
       {rows.map((r) => {
         const blowup = r.logi > 0 ? r.isa / r.logi : 1;
         return (
-          <div key={r.label} className="grid grid-cols-3 gap-2 items-center text-xs">
-            <span className="text-slate-400">{r.label}</span>
-            <span className="text-right font-mono text-slate-300">{r.logi}</span>
-            <span className="text-right font-mono">
-              <span className={r.emphasize ? "text-indigo-300 font-bold" : "text-slate-200"}>{r.isa}</span>
+          <div key={r.label} className="grid grid-cols-3 gap-2 items-center text-small">
+            <span className="text-mute">{r.label}</span>
+            <span className="text-right tabular-nums text-ink">{r.logi}</span>
+            <span className="text-right tabular-nums">
+              <span className={r.emphasize ? "text-ink font-semibold" : "text-ink"}>{r.isa}</span>
               {r.logi > 0 && blowup > 1 && (
-                <span className="ml-1 text-[10px] text-amber-400">×{blowup.toFixed(1)}</span>
+                <span className="ml-1 text-small text-ink">×{blowup.toFixed(1)}</span>
               )}
             </span>
           </div>
@@ -177,7 +177,7 @@ function QubitMap({ used, total }: { used: number[]; total: number }) {
 
   return (
     <div>
-      <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">
+      <p className="text-small text-mute mb-2">
         Physical qubits used ({used.length} of {total})
       </p>
       <svg
@@ -192,9 +192,9 @@ function QubitMap({ used, total }: { used: number[]; total: number }) {
             <g key={i}>
               <rect
                 x={c * (size + 2)} y={r * (size + 2)}
-                width={size} height={size} rx={2}
-                fill={isUsed ? "#6366f1" : "#1e293b"}
-                stroke={isUsed ? "#818cf8" : "#334155"}
+                width={size} height={size}
+                fill={isUsed ? "#2A4172" : "#ECF0F6"}
+                stroke={isUsed ? "#2A4172" : "#C0C9DD"}
                 strokeWidth={0.5}
               />
               <text
@@ -202,8 +202,8 @@ function QubitMap({ used, total }: { used: number[]; total: number }) {
                 y={r * (size + 2) + size / 2 + 3}
                 fontSize={7}
                 textAnchor="middle"
-                fill={isUsed ? "#ffffff" : "#475569"}
-                fontFamily="monospace"
+                fill={isUsed ? "#FCFDFE" : "#58636F"}
+                fontFamily="inherit"
               >
                 {i}
               </text>
@@ -226,12 +226,12 @@ function GateMix({ ops }: { ops: Record<string, number> }) {
   if (!entries.length) return null;
 
   const total = entries.reduce((s, [, v]) => s + v, 0);
-  const PALETTE = ["#a78bfa", "#818cf8", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#8b5cf6"];
+  const PALETTE = ["#2A4172", "#94A2C2", "#475D8F", "#C0C9DD", "#6A7BA3", "#E0E6F0", "#1F2731", "#ABB6D0"];
 
   let offset = 0;
   return (
     <div>
-      <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Gate composition</p>
+      <p className="text-small text-mute mb-2">Gate composition</p>
       <svg viewBox="0 0 200 14" className="w-full h-4" preserveAspectRatio="none">
         {entries.map(([name, n], i) => {
           const w = (n / total) * 200;
@@ -242,9 +242,9 @@ function GateMix({ ops }: { ops: Record<string, number> }) {
       </svg>
       <div className="flex flex-wrap gap-2 mt-2">
         {entries.map(([name, n], i) => (
-          <span key={name} className="flex items-center gap-1 text-[10px] font-mono text-slate-400">
-            <span className="w-2 h-2 rounded-sm" style={{ background: PALETTE[i % PALETTE.length] }} />
-            {name} <span className="text-slate-500">×{n}</span>
+          <span key={name} className="flex items-center gap-1 text-small tabular-nums text-mute">
+            <span className="w-2 h-2" style={{ background: PALETTE[i % PALETTE.length] }} />
+            {name} <span className="text-mute">×{n}</span>
           </span>
         ))}
       </div>
@@ -267,9 +267,9 @@ function TimingInfo({ metrics }: { metrics: Record<string, number | string> }) {
   const totalSecs = diffSecs(created, finished);
 
   const items: { label: string; value: string | null; color: string }[] = [
-    { label: "Queue", value: queueSecs != null ? formatSecs(queueSecs) : null, color: "text-amber-300" },
-    { label: "Execution", value: execSecs != null ? formatSecs(execSecs) : null, color: "text-emerald-300" },
-    { label: "Total", value: totalSecs != null ? formatSecs(totalSecs) : null, color: "text-slate-200" },
+    { label: "Queue", value: queueSecs != null ? formatSecs(queueSecs) : null, color: "text-ink" },
+    { label: "Execution", value: execSecs != null ? formatSecs(execSecs) : null, color: "text-ink" },
+    { label: "Total", value: totalSecs != null ? formatSecs(totalSecs) : null, color: "text-ink" },
   ].filter((it) => it.value);
 
   if (!items.length) return null;
@@ -278,8 +278,8 @@ function TimingInfo({ metrics }: { metrics: Record<string, number | string> }) {
     <div className="flex flex-wrap gap-3">
       {items.map((it) => (
         <div key={it.label} className="flex flex-col">
-          <span className="text-[10px] text-slate-500 uppercase tracking-widest">{it.label}</span>
-          <span className={`font-mono text-xs ${it.color}`}>{it.value}</span>
+          <span className="text-small text-mute">{it.label}</span>
+          <span className={`tabular-nums text-small ${it.color}`}>{it.value}</span>
         </div>
       ))}
     </div>
@@ -307,8 +307,8 @@ export default function IBMResultsViz({
       : null;
 
   return (
-    <div className="space-y-4 mt-4 pt-4 border-t border-q-600">
-      <p className="text-[11px] font-semibold text-indigo-400 uppercase tracking-widest">
+    <div className="space-y-4 mt-4 pt-4 border-t border-mid">
+      <p className="text-small font-semibold text-ink">
         Hardware run analysis
       </p>
 
@@ -323,20 +323,20 @@ export default function IBMResultsViz({
           units={units}
         />
         {absErr != null && (
-          <div className="flex flex-wrap gap-4 mt-2 text-[11px] font-mono">
-            <span className="text-slate-400">
-              abs error <span className={absErr >= 0 ? "text-amber-400" : "text-emerald-400"}>
+          <div className="flex flex-wrap gap-4 mt-2 text-small tabular-nums">
+            <span className="text-mute">
+              abs error <span className="text-ink">
                 {absErr >= 0 ? "+" : ""}{absErr.toFixed(5)} {units}
               </span>
             </span>
             {relErr != null && (
-              <span className="text-slate-400">
-                rel error <span className="text-slate-200">{relErr.toFixed(2)}%</span>
+              <span className="text-mute">
+                rel error <span className="text-ink">{relErr.toFixed(2)}%</span>
               </span>
             )}
             {hardwareStd != null && (
-              <span className="text-slate-400">
-                shot noise <span className="text-indigo-300">±{hardwareStd.toFixed(5)}</span>
+              <span className="text-mute">
+                shot noise <span className="text-ink">±{hardwareStd.toFixed(5)}</span>
               </span>
             )}
           </div>
@@ -345,14 +345,14 @@ export default function IBMResultsViz({
 
       {/* Transpilation + qubit map */}
       {(logicalStats || isaStats || (physicalQubits && physicalQubits.length)) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
           {logicalStats && isaStats && (
             <div className="card py-3">
               <p className="label mb-3">Transpilation</p>
               <TranspilationStats logical={logicalStats} isa={isaStats} />
               {nHamiltonianTerms != null && (
-                <p className="text-[10px] text-slate-500 mt-3">
-                  Observable has <span className="text-slate-300 font-mono">{nHamiltonianTerms}</span> Pauli terms.
+                <p className="text-small text-mute mt-3">
+                  Observable has <span className="text-ink tabular-nums">{nHamiltonianTerms}</span> Pauli terms.
                 </p>
               )}
             </div>

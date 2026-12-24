@@ -4,28 +4,24 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        sans: ["Nunito", "Avenir Next", "sans-serif"],
       },
+      fontSize: {
+        small: ["0.875rem", "1.35"],
+        title: ["1.3125rem", "1.3"],
+      },
+      // Same palette as thepathintegral.org
       colors: {
-        q: {
-          950: "#030712",
-          900: "#0a0f1e",
-          800: "#0f1629",
-          700: "#162035",
-          600: "#1e2d45",
-          500: "#2a3f5f",
-          400: "#4a6fa5",
-          300: "#7ca8d8",
-        },
-      },
-      animation: {
-        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "spin-slow": "spin 8s linear infinite",
-        "fade-in": "fadeIn 0.3s ease-in-out",
-      },
-      keyframes: {
-        fadeIn: { "0%": { opacity: "0", transform: "translateY(4px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
+        ink: "#1F2731",
+        mute: "#58636F",
+        bg: "#FCFDFE",
+        link: "#2A4172",
+        deep: "#6A7BA3",
+        main: "#94A2C2",
+        mid: "#C0C9DD",
+        pale: "#E0E6F0",
+        faint: "#ECF0F6",
+        panel: "#F5F7FB",
       },
     },
   },

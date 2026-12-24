@@ -3,23 +3,17 @@ import type { Gate } from "../types";
 
 const CELL_W = 76;
 const ROW_H = 64;
-const GATE_W = 52;
-const GATE_H = 34;
+const GATE_W = 56;
+const GATE_H = 42;
 const LABEL_W = 48;
 const PAD = 20;
 
 const GATE_COLORS: Record<string, { fill: string; stroke: string; text: string }> = {
-  RY: { fill: "#2e1065", stroke: "#7c3aed", text: "#c4b5fd" },
-  RX: { fill: "#1e1b4b", stroke: "#6366f1", text: "#a5b4fc" },
-  RZ: { fill: "#0c2a4a", stroke: "#0ea5e9", text: "#7dd3fc" },
-  H:  { fill: "#064e3b", stroke: "#10b981", text: "#6ee7b7" },
-  X:  { fill: "#422006", stroke: "#f59e0b", text: "#fde68a" },
-  Y:  { fill: "#3b0764", stroke: "#a855f7", text: "#d8b4fe" },
-  Z:  { fill: "#1e1b4b", stroke: "#818cf8", text: "#c7d2fe" },
-  S:  { fill: "#064e3b", stroke: "#34d399", text: "#a7f3d0" },
-  T:  { fill: "#064e3b", stroke: "#34d399", text: "#a7f3d0" },
-  CX: { fill: "#0c2d4a", stroke: "#0ea5e9", text: "#7dd3fc" },
-  DEFAULT: { fill: "#1e293b", stroke: "#475569", text: "#cbd5e1" },
+  RY: { fill: "#E0E6F0", stroke: "#6A7BA3", text: "#1F2731" },
+  RX: { fill: "#C0C9DD", stroke: "#6A7BA3", text: "#1F2731" },
+  RZ: { fill: "#FCFDFE", stroke: "#6A7BA3", text: "#1F2731" },
+  H:  { fill: "#2A4172", stroke: "#2A4172", text: "#FCFDFE" },
+  DEFAULT: { fill: "#ECF0F6", stroke: "#6A7BA3", text: "#1F2731" },
 };
 
 function gateColor(name: string) {
@@ -56,11 +50,11 @@ export default function CircuitDiagram({ gates, nQubits, nCols }: Props) {
   const singleGates = gates.filter((g) => g.name !== "CX" && g.name !== "CNOT");
 
   return (
-    <div className="overflow-x-auto rounded-lg bg-q-900 border border-q-600">
+    <div className="overflow-x-auto bg-panel">
       <svg
         width={Math.max(W, 400)}
         height={H}
-        style={{ fontFamily: "'JetBrains Mono', monospace", display: "block" }}
+        style={{ fontFamily: "inherit", display: "block" }}
       >
         {/* Qubit lines */}
         {Array.from({ length: nQubits }, (_, i) => (
@@ -70,7 +64,7 @@ export default function CircuitDiagram({ gates, nQubits, nCols }: Props) {
               y1={qubitY(i)}
               x2={W - PAD}
               y2={qubitY(i)}
-              stroke="#1e3a5f"
+              stroke="#94A2C2"
               strokeWidth={1.5}
             />
             <text
@@ -78,9 +72,9 @@ export default function CircuitDiagram({ gates, nQubits, nCols }: Props) {
               y={qubitY(i) + 1}
               textAnchor="end"
               dominantBaseline="middle"
-              fill="#7ca8d8"
-              fontSize={12}
-              fontWeight={500}
+              fill="#58636F"
+              fontSize={15}
+              fontWeight={400}
             >
               q{i}
             </text>
@@ -95,11 +89,11 @@ export default function CircuitDiagram({ gates, nQubits, nCols }: Props) {
           const ty = qubitY(tgt);
           return (
             <g key={`cnot-${idx}`}>
-              <line x1={cx} y1={cy} x2={cx} y2={ty} stroke="#0ea5e9" strokeWidth={1.5} />
-              <circle cx={cx} cy={cy} r={5} fill="#0ea5e9" />
-              <circle cx={cx} cy={ty} r={10} fill="none" stroke="#0ea5e9" strokeWidth={1.5} />
-              <line x1={cx - 7} y1={ty} x2={cx + 7} y2={ty} stroke="#0ea5e9" strokeWidth={1.5} />
-              <line x1={cx} y1={ty - 7} x2={cx} y2={ty + 7} stroke="#0ea5e9" strokeWidth={1.5} />
+              <line x1={cx} y1={cy} x2={cx} y2={ty} stroke="#2A4172" strokeWidth={1.5} />
+              <circle cx={cx} cy={cy} r={5} fill="#2A4172" />
+              <circle cx={cx} cy={ty} r={10} fill="none" stroke="#2A4172" strokeWidth={1.5} />
+              <line x1={cx - 7} y1={ty} x2={cx + 7} y2={ty} stroke="#2A4172" strokeWidth={1.5} />
+              <line x1={cx} y1={ty - 7} x2={cx} y2={ty + 7} stroke="#2A4172" strokeWidth={1.5} />
             </g>
           );
         })}
@@ -119,18 +113,17 @@ export default function CircuitDiagram({ gates, nQubits, nCols }: Props) {
                 y={y}
                 width={GATE_W}
                 height={GATE_H}
-                rx={5}
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={1.5}
               />
               <text
                 x={gateX(g.col)}
-                y={qubitY(q) + (hasParam ? -6 : 1)}
+                y={qubitY(q) + (hasParam ? -8 : 1)}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill={text}
-                fontSize={hasParam ? 11 : 12}
+                fontSize={14}
                 fontWeight={600}
               >
                 {g.name}
@@ -138,12 +131,11 @@ export default function CircuitDiagram({ gates, nQubits, nCols }: Props) {
               {hasParam && (
                 <text
                   x={gateX(g.col)}
-                  y={qubitY(q) + 8}
+                  y={qubitY(q) + 10}
                   textAnchor="middle"
                   dominantBaseline="middle"
                   fill={text}
-                  fontSize={9}
-                  opacity={0.85}
+                  fontSize={13}
                 >
                   {formatParam(g.params![0])}
                 </text>

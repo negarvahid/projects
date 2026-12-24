@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CheckCircle, XCircle, AlertCircle, Sparkles, FlaskConical } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, AlertCircle, Sparkles, FlaskConical } from "lucide-react";
 import { api } from "../api";
 import type { AnsatzCheckResult, AnsatzInfo } from "../types";
 
@@ -8,13 +8,13 @@ interface ProblemInfo { name: string; description: string; type: string; }
 function MetricBar({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div>
-      <div className="flex justify-between text-xs mb-1">
-        <span className="text-slate-400">{label}</span>
-        <span className="font-mono text-slate-300">{Math.round(value * 100)}%</span>
+      <div className="flex justify-between text-small mb-1">
+        <span className="text-mute">{label}</span>
+        <span className="tabular-nums text-ink">{Math.round(value * 100)}%</span>
       </div>
-      <div className="h-2 bg-q-600 rounded-full overflow-hidden">
+      <div className="h-2 bg-pale overflow-hidden">
         <div
-          className="h-full rounded-full transition-all duration-700"
+          className="h-full transition-all duration-700"
           style={{ width: `${value * 100}%`, background: color }}
         />
       </div>
@@ -58,8 +58,8 @@ export default function AnsatzChecker() {
   return (
     <div className="space-y-5">
       {/* Input panel */}
-      <div className="card glow-cyan">
-        <h2 className="text-sm font-semibold text-cyan-300 uppercase tracking-widest mb-4 flex items-center gap-2">
+      <div className="card">
+        <h2 className="text-base font-semibold text-ink mb-4 flex items-center gap-2">
           <FlaskConical size={14} /> Ansatz Checker
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -108,7 +108,7 @@ export default function AnsatzChecker() {
           <button className="btn-primary" onClick={handleCheck} disabled={loading}>
             {loading ? (
               <>
-                <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <Loader2 size={16} className="animate-spin" />
                 Analyzing with Claude…
               </>
             ) : (
@@ -116,33 +116,31 @@ export default function AnsatzChecker() {
             )}
           </button>
         </div>
-        {error && <p className="mt-3 text-red-400 text-sm">{error}</p>}
+        {error && <p className="mt-3 text-ink text-base">{error}</p>}
       </div>
 
       {/* Results */}
       {result && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-4">
           {/* Verdict banner */}
-          <div className={`card flex items-start gap-4 ${result.suitable ? "glow-green border-emerald-800" : "border-red-900"}`}>
+          <div className="card flex items-start gap-4">
             <div className="mt-0.5">
               {result.suitable
-                ? <CheckCircle size={28} className="text-emerald-400" />
-                : <XCircle size={28} className="text-red-400" />
+                ? <CheckCircle size={28} className="text-ink" />
+                : <XCircle size={28} className="text-ink" />
               }
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-1">
-                <span className={`font-bold text-lg ${result.suitable ? "text-emerald-300" : "text-red-300"}`}>
+                <span className={`font-semibold text-lg text-ink`}>
                   {result.suitable ? "Suitable" : "Not Suitable"}
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-mono ${
-                  result.suitable ? "bg-emerald-900/50 text-emerald-400" : "bg-red-900/50 text-red-400"
-                }`}>
+                <span className="text-small px-2 py-0.5 tabular-nums ">
                   {Math.round(result.confidence * 100)}% confidence
                 </span>
               </div>
-              <p className="text-slate-300 text-sm">{result.verdict}</p>
-              <p className="text-xs text-slate-400 mt-2">
+              <p className="text-ink text-base">{result.verdict}</p>
+              <p className="text-small text-mute mt-2">
                 {result.ansatz_name} → {result.problem_name}
               </p>
             </div>
@@ -154,10 +152,10 @@ export default function AnsatzChecker() {
             <div className="card">
               <h3 className="label mb-4">Computed Metrics</h3>
               <div className="space-y-4">
-                <MetricBar label="Expressibility" value={result.metrics.expressibility} color="linear-gradient(90deg, #6366f1, #8b5cf6)" />
-                <MetricBar label="Entanglement Capability" value={result.metrics.entanglement_capability} color="linear-gradient(90deg, #0ea5e9, #6366f1)" />
-                <MetricBar label="Parameter Efficiency" value={result.metrics.parameter_efficiency} color="linear-gradient(90deg, #10b981, #0ea5e9)" />
-                <MetricBar label="Problem Alignment" value={result.metrics.problem_alignment} color="linear-gradient(90deg, #f59e0b, #ef4444)" />
+                <MetricBar label="Expressibility" value={result.metrics.expressibility} color="#6A7BA3" />
+                <MetricBar label="Entanglement Capability" value={result.metrics.entanglement_capability} color="#6A7BA3" />
+                <MetricBar label="Parameter Efficiency" value={result.metrics.parameter_efficiency} color="#6A7BA3" />
+                <MetricBar label="Problem Alignment" value={result.metrics.problem_alignment} color="#6A7BA3" />
               </div>
             </div>
 
@@ -166,40 +164,40 @@ export default function AnsatzChecker() {
               <h3 className="label mb-3 flex items-center gap-2">
                 <Sparkles size={11} /> Claude's Analysis
               </h3>
-              <p className="text-slate-300 text-sm leading-relaxed">{result.technical_explanation}</p>
+              <p className="text-ink text-base leading-relaxed">{result.technical_explanation}</p>
             </div>
           </div>
 
           {/* Strengths / Weaknesses / Suggestions */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="card">
-              <h3 className="label mb-3 text-emerald-400">Strengths</h3>
+              <h3 className="label mb-3 text-ink">Strengths</h3>
               <ul className="space-y-2">
                 {result.strengths.map((s, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-slate-300">
-                    <CheckCircle size={14} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <li key={i} className="flex gap-2 text-base text-ink">
+                    <CheckCircle size={14} className="text-ink shrink-0 mt-0.5" />
                     {s}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="card">
-              <h3 className="label mb-3 text-red-400">Weaknesses</h3>
+              <h3 className="label mb-3 text-ink">Weaknesses</h3>
               <ul className="space-y-2">
                 {result.weaknesses.map((w, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-slate-300">
-                    <XCircle size={14} className="text-red-400 shrink-0 mt-0.5" />
+                  <li key={i} className="flex gap-2 text-base text-ink">
+                    <XCircle size={14} className="text-ink shrink-0 mt-0.5" />
                     {w}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="card">
-              <h3 className="label mb-3 text-amber-400">Suggestions</h3>
+              <h3 className="label mb-3 text-ink">Suggestions</h3>
               <ul className="space-y-2">
                 {result.suggestions.map((s, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-slate-300">
-                    <AlertCircle size={14} className="text-amber-400 shrink-0 mt-0.5" />
+                  <li key={i} className="flex gap-2 text-base text-ink">
+                    <AlertCircle size={14} className="text-ink shrink-0 mt-0.5" />
                     {s}
                   </li>
                 ))}

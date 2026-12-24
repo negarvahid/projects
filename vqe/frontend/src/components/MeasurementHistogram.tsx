@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 
 interface Props {
@@ -19,17 +19,15 @@ export default function MeasurementHistogram({ counts, shots, nQubits }: Props) 
       prob: c / shots,
     }));
 
-  const maxCount = Math.max(...data.map((d) => d.count), 1);
-
   return (
     <div>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e2d45" vertical={false} />
+          <CartesianGrid stroke="#E0E6F0" vertical={false} />
           <XAxis
             dataKey="bits"
-            tick={{ fill: "#64748b", fontSize: nQubits > 3 ? 9 : 11 }}
-            axisLine={{ stroke: "#1e2d45" }}
+            tick={{ fill: "#58636F", fontSize: nQubits > 3 ? 13 : 14 }}
+            axisLine={{ stroke: "#E0E6F0" }}
             tickLine={false}
             angle={nQubits > 3 ? -45 : 0}
             textAnchor={nQubits > 3 ? "end" : "middle"}
@@ -37,34 +35,30 @@ export default function MeasurementHistogram({ counts, shots, nQubits }: Props) 
             interval={0}
           />
           <YAxis
-            tick={{ fill: "#64748b", fontSize: 11 }}
+            tick={{ fill: "#58636F", fontSize: 14 }}
             axisLine={false}
             tickLine={false}
             width={44}
           />
           <Tooltip
-            cursor={{ fill: "#6366f120" }}
+            cursor={{ fill: "#ECF0F6" }}
             content={({ active, payload }: any) => {
               if (!active || !payload?.length) return null;
               const d = payload[0].payload;
               return (
-                <div style={{ background: "#0f1629", border: "1px solid #2a3f5f", borderRadius: 8, padding: "6px 10px", fontSize: 12 }}>
-                  <p style={{ color: "#c4b5fd", fontFamily: "monospace", fontWeight: 600 }}>{d.bits}</p>
-                  <p style={{ color: "#94a3b8", fontFamily: "monospace" }}>
+                <div className="chart-tip">
+                  <p style={{ color: "#1F2731", fontWeight: 600 }}>{d.bits}</p>
+                  <p style={{ color: "#58636F" }}>
                     {d.count} shots · {(d.prob * 100).toFixed(1)}%
                   </p>
                 </div>
               );
             }}
           />
-          <Bar dataKey="count" radius={[3, 3, 0, 0]} isAnimationActive={false}>
-            {data.map((d, i) => (
-              <Cell key={i} fill={`rgba(124,58,237,${0.35 + 0.65 * (d.count / maxCount)})`} />
-            ))}
-          </Bar>
+          <Bar dataKey="count" fill="#6A7BA3" maxBarSize={96} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
-      <p className="text-[11px] text-slate-500 mt-2 font-mono">
+      <p className="text-small text-mute mt-2 tabular-nums">
         {shots.toLocaleString()} shots · {data.length} distinct outcome{data.length !== 1 ? "s" : ""} · sampled from optimal state
       </p>
     </div>
