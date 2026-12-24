@@ -5,8 +5,8 @@ const HOME = "https://thepathintegral.org";
 /** Same menu and topics as thepathintegral.org (src/data/sections.ts and topics.ts there). */
 const MENU = [
   { label: "AI", href: `${HOME}/ai/` },
-  { label: "Intuition", href: `${HOME}/intuition/` },
-  { label: "Essays", href: `${HOME}/essays/` },
+  { label: "Intuition", href: "https://intuition.thepathintegral.org/" },
+  { label: "Essays", href: "https://essays.thepathintegral.org/" },
   { label: "Projects", href: "/", current: true },
   { label: "About", href: `${HOME}/about/` },
 ];
